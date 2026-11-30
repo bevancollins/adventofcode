@@ -4,22 +4,21 @@
 #include <string>
 #include <cmath>
 #include <vector>
-#include <utility>
 #include <algorithm>
 
-struct Coordinate {
+struct Point {
   long long x{};
   long long y{};
 };
 
-std::vector<Coordinate> import_coordinates(std::istream& in) {
-  std::vector<Coordinate> coordinates;
+std::vector<Point> import_points(std::istream& in) {
+  std::vector<Point> points;
   std::string x_str, y_str;
   while (std::getline(in, x_str, ',') && std::getline(in, y_str)) {
-    coordinates.emplace_back(std::stoll(x_str), std::stoll(y_str));
+    points.emplace_back(std::stoll(x_str), std::stoll(y_str));
   }
 
-  return coordinates;
+  return points;
 }
 
 int main(int argc, char** argv) {
@@ -39,18 +38,18 @@ int main(int argc, char** argv) {
       out = &fout;
     }
 
-    auto coordinates = import_coordinates(fin);
+    auto points = import_points(fin);
 
     long long largest_area{};
-    for (int i = 0; i < coordinates.size(); i++) {
-      for (int j = i + 1; j < coordinates.size(); j++) {
-        auto area = (std::abs(coordinates[i].x - coordinates[j].x) + 1) * (std::abs(coordinates[i].y - coordinates[j].y) + 1);
+    for (int i = 0; i < points.size(); i++) {
+      for (int j = i + 1; j < points.size(); j++) {
+        auto area = (std::abs(points[i].x - points[j].x) + 1) * (std::abs(points[i].y - points[j].y) + 1);
         largest_area = std::max(area, largest_area);
       }
     }
 
     *out
-      << largest_area << std::endl;
+      << "Part 1: " << largest_area << std::endl;
 
     return EXIT_SUCCESS;
  } catch (std::exception& e) {
