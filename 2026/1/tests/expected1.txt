@@ -1,1 +1,2 @@
-186276
+least common total: 193050
+most common total: 186276
