@@ -21,8 +21,8 @@ bool can_match(const std::string& barcode, size_t pattern_length) {
   return true;
 }
 
-size_t shortest_instruction_count(const std::string& barcode) {
-  for (size_t i{1}; i < barcode.size(); i++)
+size_t shortest_instruction_count(const std::string& barcode, size_t minimum_size = 1) {
+  for (size_t i{minimum_size}; i < barcode.size(); i++)
     if (can_match(barcode, i))
       return i;
 
@@ -46,14 +46,25 @@ int main(int argc, char** argv) {
       out = &fout;
     }
 
+    std::string part2_barcode;
+
     // part 1
     size_t part1{};
     std::string barcode;
-    while (fin >> barcode)
+    while (fin >> barcode) {
+      part2_barcode.append(barcode);
       part1 += shortest_instruction_count(barcode);
+    }
+
+    size_t part2;
+    if (part2_barcode.size() >= 16)
+      part2 = shortest_instruction_count(part2_barcode, 16);
+    else
+      part2 = part1;
 
     *out
-      << "part1: " << part1 << std::endl;
+      << "part1: " << part1 << std::endl
+      << "part2: " << part2 << std::endl;
     return EXIT_SUCCESS;
  } catch (std::exception& e) {
     std::cerr << e.what() << std::endl;
