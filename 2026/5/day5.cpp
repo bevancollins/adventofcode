@@ -4,81 +4,89 @@
 #include <iostream>
 #include <string>
 #include <string_view>
-#include <format>
-#include <set>
+#include <unordered_set>
 #include <vector>
 
 using namespace std::string_view_literals;
 
-void append(std::string& display, char c) {
+std::string append(const std::string& display, char c) {
   assert(c >= '0' && c <= '9');
 
   if (display == "0")
-    display = c;
+    return {c};
   else
-    display.push_back(c);
+    return display + c;
 }
 
-void multiply(std::string& display, const std::string& value) {
-  display = std::to_string(std::stoll(display) * std::stoll(value));
+std::string multiply(const std::string& display, const std::string& value) {
+  return std::to_string(std::stoll(display) * std::stoll(value));
 }
 
-void divide(std::string& display, const std::string& value) {
-  display = std::to_string(std::stoll(display) / std::stoll(value));
+std::string divide(const std::string& display, const std::string& value) {
+  return std::to_string(std::stoll(display) / std::stoll(value));
 }
 
-void swap(std::string& display, char value1, char value2) {
-  std::replace(display.begin(), display.end(), value1, value2);
+std::string swap(const std::string& display, char value1, char value2) {
+  std::string s{display};
+  std::replace(s.begin(), s.end(), value1, value2);
+  return s;
 }
 
-void oct(std::string& display) {
-  display = std::format("{:o}", std::stoll(display));
+std::string oct(const std::string& display) {
+  char buffer[32];
+  auto [ptr, ec] = std::to_chars(std::begin(buffer), std::end(buffer), std::stoll(display), 8);
+  assert(ec == std::errc{});
+
+  return std::string(buffer, ptr);
 }
 
-void bksp(std::string& display) {
+std::string bksp(const std::string& display) {
   if (display.size() == 1)
-    display.assign("0");
-  else
-    display.erase(display.size() - 1, 1);
+    return std::string{"0"sv};
+
+  return display.substr(0, display.size() - 1);
 }
 
-void do_operation(std::string& display, std::string_view operation) {
+std::string do_operation(const std::string& display, std::string_view operation) {
   assert(operation.starts_with('['));
   assert(operation.ends_with(']'));
 
   if (operation.size() == 3)
-    append(display, operation[1]);
+    return append(display, operation[1]);
   else if (operation.starts_with("[*"sv))
-    multiply(display, std::string{operation.substr(2)});
+    return multiply(display, std::string{ operation.substr(2) });
   else if (operation.starts_with("[/"sv))
-    divide(display, std::string{operation.substr(2)});
+    return divide(display, std::string{ operation.substr(2) });
   else if (operation.size() == 6 && operation[2] == '-' && operation[3] == '>')
-    swap(display, operation[1], operation[4]);
+    return swap(display, operation[1], operation[4]);
   else if (operation == "[oct]"sv)
-    oct(display);
+    return oct(display);
   else if (operation == "[bksp]"sv)
-    bksp(display);
+    return bksp(display);
   else
     assert(false);
 }
 
-/*std::string do_operations(std::string_view operations) {
-  std::string display("0");
+std::unordered_set<long long> do_all_operations(const std::vector<std::string>& available_operations) {
+  std::unordered_set<long long> results;
+  std::vector<std::string> unprocessed_displays({"0"});
 
-  std::string::size_type operation_end{0};
-  for(;;) {
-    auto operation_start = operations.find('[', operation_end);
-    if (operation_start == std::string::npos)
-      break;
+  while (!unprocessed_displays.empty()) {
+    auto display = unprocessed_displays.back();
+    unprocessed_displays.pop_back();
 
-    operation_end = operations.find(']', operation_start);
-    assert(operation_end != std::string::npos);
-
-    do_operation(display, operations.substr(operation_start + 1, operation_end - operation_start - 1));
+    for (const auto& operation : available_operations) {
+      auto op_display = do_operation(display, operation);
+      if (op_display.size() <= 4) {
+        auto inserted = results.insert(std::stoll(op_display));
+        if (inserted.second)
+          unprocessed_displays.push_back(op_display);
+      }
+    }
   }
 
-  return display;
-}*/
+  return results;
+}
 
 int main(int argc, char** argv) {
   assert(argc >= 2);
@@ -103,22 +111,28 @@ int main(int argc, char** argv) {
 
   // part 1
   long long part1{};
-  std::set<long long> results;
+  std::unordered_set<long long> part1_results;
   for (const auto& op1 : available_operations)
     for (const auto& op2 : available_operations)
       for (const auto& op3 : available_operations) {
-        std::string display("0");
-        do_operation(display, op1);
-        do_operation(display, op2);
-        do_operation(display, op3);
+        auto display = do_operation("0", op1);
+        display = do_operation(display, op2);
+        display = do_operation(display, op3);
 
         auto result = std::stoll(display);
-        auto it = results.insert(result);
+        auto it = part1_results.insert(result);
         if (it.second)
           part1 += result;
       }
 
+  // part 2
+  auto part2_results = do_all_operations(available_operations);
+  long long part2{};
+  for (auto result : part2_results)
+    part2 += result;
+
   *out
-    << "part1: " << part1 << std::endl;
+    << "part1: " << part1 << std::endl
+    << "part2: " << part2 << std::endl;
   return EXIT_SUCCESS;
 }
