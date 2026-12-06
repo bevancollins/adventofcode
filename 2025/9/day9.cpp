@@ -7,16 +7,15 @@
 #include <algorithm>
 
 struct Point {
-  long long x{};
-  long long y{};
+  size_t x{};
+  size_t y{};
 };
 
 std::vector<Point> import_points(std::istream& in) {
   std::vector<Point> points;
   std::string x_str, y_str;
-  while (std::getline(in, x_str, ',') && std::getline(in, y_str)) {
+  while (std::getline(in, x_str, ',') && std::getline(in, y_str))
     points.emplace_back(std::stoll(x_str), std::stoll(y_str));
-  }
 
   return points;
 }
@@ -40,11 +39,22 @@ int main(int argc, char** argv) {
 
     auto points = import_points(fin);
 
-    long long largest_area{};
-    for (int i = 0; i < points.size(); i++) {
-      for (int j = i + 1; j < points.size(); j++) {
-        auto area = (std::abs(points[i].x - points[j].x) + 1) * (std::abs(points[i].y - points[j].y) + 1);
-        largest_area = std::max(area, largest_area);
+    size_t largest_area{};
+    for (size_t i{}; i < points.size(); i++) {
+      for (size_t j{i + 1}; j < points.size(); j++) {
+        size_t width;
+        if (points[i].x > points[j].x)
+          width = points[i].x - points[j].x + 1;
+        else
+          width = points[j].x - points[i].x + 1;
+
+        size_t height;
+        if (points[i].y > points[j].y)
+          height = points[i].y - points[j].y + 1;
+        else
+          height = points[j].y - points[i].y + 1;
+
+        largest_area = std::max(width * height, largest_area);
       }
     }
 
