@@ -25,33 +25,28 @@ long long largest_joltage(const std::string& batteries, int battery_count) {
 int main(int argc, char** argv) {
   assert(argc >= 2);
 
-  try {
-    std::ifstream fin;
-    fin.exceptions(std::ifstream::badbit);
-    fin.open(argv[1]);
+  std::ifstream fin;
+  fin.exceptions(std::ifstream::badbit);
+  fin.open(argv[1]);
 
-    std::ostream* out = &std::cout;
-    std::ofstream fout;
-    if (argc == 3) {
-      fout.exceptions(std::ifstream::badbit);
-      fout.open(argv[2]);
+  std::ostream* out = &std::cout;
+  std::ofstream fout;
+  if (argc == 3) {
+    fout.exceptions(std::ifstream::badbit);
+    fout.open(argv[2]);
 
-      out = &fout;
-    }
-
-    long long totals[2]{};
-    std::string line;
-    while(std::getline(fin, line)) {
-      totals[0] += largest_joltage(line, 2);
-      totals[1] += largest_joltage(line, 12);
-    }
-
-    *out << "part1: " << totals[0] << std::endl;
-    *out << "part2: " << totals[1] << std::endl;
-
-    return EXIT_SUCCESS;
- } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    return EXIT_FAILURE;
+    out = &fout;
   }
+
+  long long totals[2]{};
+  std::string line;
+  while(std::getline(fin, line)) {
+    totals[0] += largest_joltage(line, 2);
+    totals[1] += largest_joltage(line, 12);
+  }
+
+  *out << "part1: " << totals[0] << std::endl;
+  *out << "part2: " << totals[1] << std::endl;
+
+  return EXIT_SUCCESS;
 }

@@ -33,47 +33,42 @@ bool is_part2_invalid_id(std::string& id) {
 int main(int argc, char** argv) {
   assert(argc >= 2);
 
-  try {
-    std::ifstream fin;
-    fin.exceptions(std::ifstream::badbit);
-    fin.open(argv[1]);
+  std::ifstream fin;
+  fin.exceptions(std::ifstream::badbit);
+  fin.open(argv[1]);
 
-    std::ostream* out = &std::cout;
-    std::ofstream fout;
-    if (argc == 3) {
-      fout.exceptions(std::ifstream::badbit);
-      fout.open(argv[2]);
+  std::ostream* out = &std::cout;
+  std::ofstream fout;
+  if (argc == 3) {
+    fout.exceptions(std::ifstream::badbit);
+    fout.open(argv[2]);
 
-      out = &fout;
-    }
-
-    long long invalid_id_count[2]{};
-
-    std::string range;
-    while (std::getline(fin, range, ',')) {
-      auto pos = range.find('-');
-      assert(pos != std::string::npos);
-
-      auto from = std::stoll(range.substr(0, pos));
-      auto to = std::stoll(range.substr(pos + 1));
-
-      for (auto i = from; i <= to; i++) {
-        auto id = std::to_string(i);
-
-        if (is_part1_invalid_id(id))
-          invalid_id_count[0] += i;
-
-        if (is_part2_invalid_id(id))
-          invalid_id_count[1] += i;
-      }
-    }
-
-    *out << "part1: " << invalid_id_count[0] << std::endl;
-    *out << "part2: " << invalid_id_count[1] << std::endl;
-
-    return EXIT_SUCCESS;
- } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    return EXIT_FAILURE;
+    out = &fout;
   }
+
+  long long invalid_id_count[2]{};
+
+  std::string range;
+  while (std::getline(fin, range, ',')) {
+    auto pos = range.find('-');
+    assert(pos != std::string::npos);
+
+    auto from = std::stoll(range.substr(0, pos));
+    auto to = std::stoll(range.substr(pos + 1));
+
+    for (auto i = from; i <= to; i++) {
+      auto id = std::to_string(i);
+
+      if (is_part1_invalid_id(id))
+        invalid_id_count[0] += i;
+
+      if (is_part2_invalid_id(id))
+        invalid_id_count[1] += i;
+    }
+  }
+
+  *out << "part1: " << invalid_id_count[0] << std::endl;
+  *out << "part2: " << invalid_id_count[1] << std::endl;
+
+  return EXIT_SUCCESS;
 }

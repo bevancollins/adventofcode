@@ -155,42 +155,37 @@ std::pair<JunctionBox*, JunctionBox*> make_all_connections(const std::vector<Jun
 int main(int argc, char** argv) {
   assert(argc >= 3);
 
-  try {
-    std::ifstream fin;
-    fin.exceptions(std::ifstream::badbit);
-    fin.open(argv[2]);
+  std::ifstream fin;
+  fin.exceptions(std::ifstream::badbit);
+  fin.open(argv[2]);
 
-    std::ostream* out = &std::cout;
-    std::ofstream fout;
-    if (argc == 4) {
-      fout.exceptions(std::ifstream::badbit);
-      fout.open(argv[3]);
+  std::ostream* out = &std::cout;
+  std::ofstream fout;
+  if (argc == 4) {
+    fout.exceptions(std::ifstream::badbit);
+    fout.open(argv[3]);
 
-      out = &fout;
-    }
-
-    auto connection_count = std::stoi(argv[1]);
-
-    auto junction_boxes = read_input(fin);
-    auto circuits = make_connections(junction_boxes, connection_count);
-    std::sort(circuits.rbegin(), circuits.rend());
-
-    assert(circuits.size() >= 3);
-    auto part1 =
-      circuits[0].juction_boxes.size() *
-      circuits[1].juction_boxes.size() *
-      circuits[2].juction_boxes.size();
-
-    auto final_connection = make_all_connections(junction_boxes);
-    auto part2 = final_connection.first->location.x * final_connection.second->location.x;
-
-    *out
-      << "part 1: " << part1 << std::endl
-      << "part 2: " << part2 << std::endl;
-
-    return EXIT_SUCCESS;
- } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    return EXIT_FAILURE;
+    out = &fout;
   }
+
+  auto connection_count = std::stoi(argv[1]);
+
+  auto junction_boxes = read_input(fin);
+  auto circuits = make_connections(junction_boxes, connection_count);
+  std::sort(circuits.rbegin(), circuits.rend());
+
+  assert(circuits.size() >= 3);
+  auto part1 =
+    circuits[0].juction_boxes.size() *
+    circuits[1].juction_boxes.size() *
+    circuits[2].juction_boxes.size();
+
+  auto final_connection = make_all_connections(junction_boxes);
+  auto part2 = final_connection.first->location.x * final_connection.second->location.x;
+
+  *out
+    << "part 1: " << part1 << std::endl
+    << "part 2: " << part2 << std::endl;
+
+  return EXIT_SUCCESS;
 }

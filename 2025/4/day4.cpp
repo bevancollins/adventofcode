@@ -73,34 +73,29 @@ int total_part2(std::vector<std::string>& lines) {
 int main(int argc, char** argv) {
   assert(argc >= 2);
 
-  try {
-    std::ifstream fin;
-    fin.exceptions(std::ifstream::badbit);
-    fin.open(argv[1]);
+  std::ifstream fin;
+  fin.exceptions(std::ifstream::badbit);
+  fin.open(argv[1]);
 
-    std::ostream* out = &std::cout;
-    std::ofstream fout;
-    if (argc == 3) {
-      fout.exceptions(std::ifstream::badbit);
-      fout.open(argv[2]);
+  std::ostream* out = &std::cout;
+  std::ofstream fout;
+  if (argc == 3) {
+    fout.exceptions(std::ifstream::badbit);
+    fout.open(argv[2]);
 
-      out = &fout;
-    }
-
-    std::vector<std::string> lines;
-    std::string line;
-    while(std::getline(fin, line)) {
-      lines.push_back(line);
-    }
-
-    if (lines.size() >= 3) {
-      *out << "part1: " << total_part1(lines) << std::endl;
-      *out << "part2: " << total_part2(lines) << std::endl;
-    }
-
-    return EXIT_SUCCESS;
- } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    return EXIT_FAILURE;
+    out = &fout;
   }
+
+  std::vector<std::string> lines;
+  std::string line;
+  while(std::getline(fin, line)) {
+    lines.push_back(line);
+  }
+
+  if (lines.size() >= 3) {
+    *out << "part1: " << total_part1(lines) << std::endl;
+    *out << "part2: " << total_part2(lines) << std::endl;
+  }
+
+  return EXIT_SUCCESS;
 }

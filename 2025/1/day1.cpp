@@ -36,40 +36,35 @@ struct state {
 int main(int argc, char** argv) {
   assert(argc >= 2);
 
-  try {
-    std::ifstream fin;
-    fin.exceptions(std::ifstream::badbit);
-    fin.open(argv[1]);
+  std::ifstream fin;
+  fin.exceptions(std::ifstream::badbit);
+  fin.open(argv[1]);
 
-    std::ostream* out = &std::cout;
-    std::ofstream fout;
-    if (argc == 3) {
-      fout.exceptions(std::ifstream::badbit);
-      fout.open(argv[2]);
+  std::ostream* out = &std::cout;
+  std::ofstream fout;
+  if (argc == 3) {
+    fout.exceptions(std::ifstream::badbit);
+    fout.open(argv[2]);
 
-      out = &fout;
-    }
-
-    state state;
-    char dir;
-    int rotation;
-    while (fin >> dir >> rotation) {
-      *out << dir << rotation << " ";
-
-      if (dir == 'L')
-        rotation = -1 * rotation;
-
-      state.rotate(rotation);
-
-      *out << "D" << state.dial << " DZ" << state.dial_zero_count << " CZ" << state.click_zero_count << std::endl;
-    }
-
-    std::cout
-      << "password: " << state.dial_zero_count << std::endl
-      << "method 0x434C49434B: " << state.click_zero_count << std::endl;
-    return EXIT_SUCCESS;
- } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    return EXIT_FAILURE;
+    out = &fout;
   }
+
+  state state;
+  char dir;
+  int rotation;
+  while (fin >> dir >> rotation) {
+    *out << dir << rotation << " ";
+
+    if (dir == 'L')
+      rotation = -1 * rotation;
+
+    state.rotate(rotation);
+
+    *out << "D" << state.dial << " DZ" << state.dial_zero_count << " CZ" << state.click_zero_count << std::endl;
+  }
+
+  std::cout
+    << "password: " << state.dial_zero_count << std::endl
+    << "method 0x434C49434B: " << state.click_zero_count << std::endl;
+  return EXIT_SUCCESS;
 }

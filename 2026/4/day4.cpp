@@ -32,41 +32,36 @@ size_t shortest_instruction_count(const std::string& barcode, size_t minimum_siz
 int main(int argc, char** argv) {
   assert(argc >= 2);
 
-  try {
-    std::ifstream fin;
-    fin.exceptions(std::ifstream::badbit);
-    fin.open(argv[1]);
+  std::ifstream fin;
+  fin.exceptions(std::ifstream::badbit);
+  fin.open(argv[1]);
 
-    auto* out = &std::cout;
-    std::ofstream fout;
-    if (argc == 3) {
-      fout.exceptions(std::ifstream::badbit);
-      fout.open(argv[2]);
+  auto* out = &std::cout;
+  std::ofstream fout;
+  if (argc == 3) {
+    fout.exceptions(std::ifstream::badbit);
+    fout.open(argv[2]);
 
-      out = &fout;
-    }
-
-    std::string part2_barcode;
-
-    // part 1
-    size_t part1{};
-    std::string barcode;
-    while (fin >> barcode) {
-      part2_barcode.append(barcode);
-      part1 += shortest_instruction_count(barcode);
-    }
-
-    *out
-      << "part1: " << part1 << std::endl;
-
-    if (part2_barcode.size() >= 16) {
-      size_t part2 = shortest_instruction_count(part2_barcode, 16);
-      *out
-        << "part2: " << part2 << std::endl;
-    }
-    return EXIT_SUCCESS;
- } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    return EXIT_FAILURE;
+    out = &fout;
   }
+
+  std::string part2_barcode;
+
+  // part 1
+  size_t part1{};
+  std::string barcode;
+  while (fin >> barcode) {
+    part2_barcode.append(barcode);
+    part1 += shortest_instruction_count(barcode);
+  }
+
+  *out
+    << "part1: " << part1 << std::endl;
+
+  if (part2_barcode.size() >= 16) {
+    size_t part2 = shortest_instruction_count(part2_barcode, 16);
+    *out
+      << "part2: " << part2 << std::endl;
+  }
+  return EXIT_SUCCESS;
 }

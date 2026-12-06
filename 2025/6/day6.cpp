@@ -91,44 +91,39 @@ long long sum_operations(const std::vector<Column>& columns, const std::vector<s
 int main(int argc, char** argv) {
   assert(argc >= 2);
 
-  try {
-    std::ifstream fin;
-    fin.exceptions(std::ifstream::badbit);
-    fin.open(argv[1]);
+  std::ifstream fin;
+  fin.exceptions(std::ifstream::badbit);
+  fin.open(argv[1]);
 
-    std::ostream* out = &std::cout;
-    std::ofstream fout;
-    if (argc == 3) {
-      fout.exceptions(std::ifstream::badbit);
-      fout.open(argv[2]);
+  std::ostream* out = &std::cout;
+  std::ofstream fout;
+  if (argc == 3) {
+    fout.exceptions(std::ifstream::badbit);
+    fout.open(argv[2]);
 
-      out = &fout;
-    }
-
-    std::vector<Column> columns;
-
-    std::string line;
-    while(std::getline(fin, line))
-      if (line.find_first_of("*+") != std::string::npos)
-        columns = parse_operations(line);
-
-    fin.clear();
-    fin.seekg(0);
-
-    std::vector<std::vector<std::string>> matrix;
-    int line_number{};
-    while(std::getline(fin, line)) {
-      if (line.find_first_of("*+") == std::string::npos)
-        matrix.push_back(parse_line_values(line, columns));
-    }
-
-    *out
-      << "part 1: " << sum_operations(columns, matrix, &column_values) << std::endl
-      << "part 2: " << sum_operations(columns, matrix, &cephalopod_column_values) << std::endl;
-
-    return EXIT_SUCCESS;
- } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
-    return EXIT_FAILURE;
+    out = &fout;
   }
+
+  std::vector<Column> columns;
+
+  std::string line;
+  while(std::getline(fin, line))
+    if (line.find_first_of("*+") != std::string::npos)
+      columns = parse_operations(line);
+
+  fin.clear();
+  fin.seekg(0);
+
+  std::vector<std::vector<std::string>> matrix;
+  int line_number{};
+  while(std::getline(fin, line)) {
+    if (line.find_first_of("*+") == std::string::npos)
+      matrix.push_back(parse_line_values(line, columns));
+  }
+
+  *out
+    << "part 1: " << sum_operations(columns, matrix, &column_values) << std::endl
+    << "part 2: " << sum_operations(columns, matrix, &cephalopod_column_values) << std::endl;
+
+  return EXIT_SUCCESS;
 }
